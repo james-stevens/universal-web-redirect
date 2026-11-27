@@ -18,8 +18,8 @@ def abort(err_no, message):
 
 
 application = flask.Flask("Universal Web Redirect")
-qry = resolver.Resolver(os.environ["PYTHON_NAME_SERVERS"].split(" ") if
-                        "PYTHON_NAME_SERVERS" in os.environ else ["127.0.0.1"])
+qry = resolver.Resolver(os.environ["PYTHON_NAME_SERVERS"].split(" ") if "PYTHON_NAME_SERVERS" in
+                        os.environ else ["127.0.0.1"])
 
 
 def strip_uri(uri):
@@ -31,10 +31,7 @@ def strip_uri(uri):
 
 
 def get_uris(msg):
-    return [
-        uri for rr in msg.answer for i in rr
-        if (uri := strip_uri(i.to_text())) is not None
-    ]
+    return [uri for rr in msg.answer for i in rr if (uri := strip_uri(i.to_text())) is not None]
 
 
 def get_ttl(msg):
@@ -53,34 +50,34 @@ def has_rr_type(msg_section, rdtype):
     return (len(msg_section) > 0) and any(rr.rdtype == rdtype for rr in msg_section for i in rr)
 
 
-def got_answer(msg,rdtype):
+def got_answer(msg, rdtype):
     if msg is None or msg.rcode() != 0:
         return False
-    return has_rr_type(msg.answer,rdtype)
+    return has_rr_type(msg.answer, rdtype)
 
 
 def get_uri_records(host):
     msg = qry.resolv(host, RR_URI)
 
-    if not got_answer(msg,RR_URI):
+    if not got_answer(msg, RR_URI):
         msg = qry.resolv("_http." + host, RR_URI)
 
-        if not got_answer(msg,RR_URI):
+        if not got_answer(msg, RR_URI):
             msg = qry.resolv("_http._tcp." + host, RR_URI)
 
-            if not got_answer(msg,RR_URI):
+            if not got_answer(msg, RR_URI):
                 if (domain := get_domain(msg)) is None:
                     return None, None
                 msg = qry.resolv("_http._tcp._any" + domain, RR_URI)
 
-    if got_answer(msg,RR_URI):
+    if got_answer(msg, RR_URI):
         return get_ttl(msg), get_uris(msg)
 
     msg = qry.resolv(host, RR_TXT)
-    if got_answer(msg,RR_TXT):
+    if got_answer(msg, RR_TXT):
         msg = qry.resolv("_http._tcp." + host, RR_TXT)
 
-        if got_answer(msg,RR_TXT):
+        if got_answer(msg, RR_TXT):
             return get_ttl(msg), get_uris(msg)
 
     return None, None
@@ -97,10 +94,8 @@ def redirect_user(request, text):
 
     ttl, uris = get_uri_records(host)
     if uris is None or len(uris) <= 0:
-        return abort(
-            490,
-            ("<html><body><h1>Universal Web Forwarding Error</h1>" +
-             f"No URI or TXT record found for host '{host}'</body></html>"))
+        return abort(490, ("<html><body><h1>Universal Web Forwarding Error</h1>" +
+                           f"No URI or TXT record found for host '{host}'</body></html>"))
 
     redirect_code = 301
     if len(uris) > 1:
@@ -112,8 +107,7 @@ def redirect_user(request, text):
     if send_them_to[-3:] == "/$$":
         send_them_to = send_them_to[:-2] + text
         if len(request.query_string) > 0:
-            send_them_to = send_them_to + "?" + request.query_string.decode(
-                "utf-8")
+            send_them_to = send_them_to + "?" + request.query_string.decode("utf-8")
 
     response = flask.redirect(send_them_to, code=redirect_code)
     response.headers['Cache-Control'] = f"max-age={ttl}"

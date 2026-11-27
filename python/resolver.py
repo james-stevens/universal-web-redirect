@@ -24,7 +24,6 @@ class ResolverError(Exception):
 
 class Resolver:
     """ build a DNS query & resolve it """
-
     def __init__(self, servers):
         self.next_id_item = 0
 
@@ -86,8 +85,7 @@ class Resolver:
 
     def match_id(self, reply):
         """ check the DNS quiery Id field matches what we asked """
-        return (self.qry_id is not None and reply[0] == self.qry_id[0]
-                and reply[1] == self.qry_id[1])
+        return (self.qry_id is not None and reply[0] == self.qry_id[0] and reply[1] == self.qry_id[1])
 
     def run_resolver(self):
         """ look for dns UDP response and read it """
@@ -127,20 +125,10 @@ class Resolver:
 
 def main():
     """ main """
-    parser = argparse.ArgumentParser(
-        description='This is a wrapper to test the resolver code')
-    parser.add_argument("-s",
-                        "--servers",
-                        default="8.8.8.8 1.1.1.1",
-                        help="Resolvers to query")
-    parser.add_argument("-n",
-                        "--name",
-                        default="jrcs.net",
-                        help="Name to query for")
-    parser.add_argument("-t",
-                        "--rdtype",
-                        default="soa",
-                        help="RR Type to query for")
+    parser = argparse.ArgumentParser(description='This is a wrapper to test the resolver code')
+    parser.add_argument("-s", "--servers", default="8.8.8.8 1.1.1.1", help="Resolvers to query")
+    parser.add_argument("-n", "--name", default="jrcs.net", help="Name to query for")
+    parser.add_argument("-t", "--rdtype", default="soa", help="RR Type to query for")
     args = parser.parse_args()
 
     qry = Resolver(args.servers.split(" "))
